@@ -1,0 +1,14 @@
+# Claves privadas: NUNCA subir
+gemini_key.txt
+.env
+
+# Datasets y archivos pesados
+*.zip
+*.rar
+datasets/
+runs/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
