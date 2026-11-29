@@ -1,0 +1,40 @@
+{
+  "proyecto": "Instalaciones sanitarias - reconocimiento de elementos",
+  "fecha_hora": "2026-11-28 17:50:01",
+  "duracion_segundos": 37.9,
+  "frames_analizados": 879,
+  "umbral_confianza": 0.5,
+  "estado_final": {
+    "fecha_hora": "2026-11-28 17:50:01",
+    "presentes": [
+      "TUBO PVC",
+      "CODO PVC",
+      "UNION PVC",
+      "WINCHA"
+    ],
+    "faltantes": [],
+    "estado": "COMPLETO"
+  },
+  "detalle_por_clase": {
+    "TUBO PVC": {
+      "porcentaje_frames_detectada": 74.1,
+      "confianza_promedio": 0.73,
+      "confianza_maxima": 0.895
+    },
+    "CODO PVC": {
+      "porcentaje_frames_detectada": 63.5,
+      "confianza_promedio": 0.781,
+      "confianza_maxima": 0.923
+    },
+    "UNION PVC": {
+      "porcentaje_frames_detectada": 74.5,
+      "confianza_promedio": 0.784,
+      "confianza_maxima": 0.906
+    },
+    "WINCHA": {
+      "porcentaje_frames_detectada": 84.8,
+      "confianza_promedio": 0.706,
+      "confianza_maxima": 0.856
+    }
+  }
+}
