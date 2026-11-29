@@ -74,17 +74,17 @@ Cámara (DroidCam / webcam / video)
         │
         ▼
  Reglas de decisión
-   · umbral por clase: 0.55 (tubo, codo, unión) y 0.65 (wincha)
-   · una pieza se considera presente si aparece en 6 de los últimos 12 cuadros
-   · si falta alguna: alerta con su impacto técnico
+   · se descartan las detecciones con confianza menor a 0.50
+   · una pieza se considera presente si aparece en 3 de los últimos 10 cuadros
+   · si falta alguna: alerta en pantalla
         │
         ▼
  reporte_sesion.json ──► Gemini ──► reporte_IA_<fecha>.md
 ```
 
-- **En pantalla:** panel OK / NO DETECTADO por clase, alerta con recomendación o mensaje de kit completo, cuadros procesados y FPS.
-- **Registro:** se guarda cada cambio de estado de la sesión, de modo que el reporte describe la sesión completa.
-- **IA Generativa:** `generar_reporte_ia.py` envía el resumen de la sesión a Gemini (modelo `gemini-3.5-flash` en la prueba realizada) y guarda observaciones, alertas, recomendaciones y conclusión. Si no hay clave o conexión, genera un reporte local basado en reglas.
+- **En pantalla:** panel OK / NO DETECTADO por clase (con la confianza del cuadro actual) y, según el caso, una alerta que pide verificar los materiales o el mensaje de kit completo.
+- **Registro:** durante la sesión se acumula, por clase, el porcentaje de cuadros con detección y la confianza promedio y máxima. Al terminar se guarda todo en `reporte_sesion.json`, de modo que el reporte describe la sesión completa.
+- **IA Generativa:** `generar_reporte_ia.py` envía el resumen de la sesión a Gemini (modelo `gemini-3.5-flash` en la prueba realizada) y guarda observaciones, alertas, recomendaciones y conclusión. Si no hay clave o conexión, genera un reporte local basado en reglas, que además indica la consecuencia técnica de cada pieza faltante.
 
 ## Resultados
 
@@ -106,7 +106,7 @@ Conjunto de validación (130 imágenes, 226 instancias):
 | UNION PVC | 0.995 | 0.977 | 0.995 | 0.979 |
 | WINCHA | 0.942 | 0.809 | 0.941 | 0.820 |
 
-**Velocidad.** En el entrenamiento, el modelo tarda 1.4 ms en preprocesar, 6.6 ms en inferir y 3.3 ms en postprocesar cada imagen (GPU T4). En la prueba en vivo con cámara, el sistema procesó 879 cuadros en 37.9 s, es decir, unos 23 FPS en promedio.
+**Velocidad.** En el entrenamiento, el modelo tarda 1.4 ms en preprocesar, 6.6 ms en inferir y 3.3 ms en postprocesar cada imagen (GPU T4). En la prueba en vivo con cámara, el sistema procesó 879 cuadros en 37.9 s, es decir, unos 23 FPS en promedio (calculado a partir del reporte de la sesión).
 
 ### Resultado final del entrenamiento
 
@@ -118,8 +118,8 @@ Salida de Google Colab al terminar las 100 épocas (modelo `best.pt`, evaluado e
 
 - **CODO PVC, TUBO PVC y UNION PVC:** recall de 1.0 y precisión superior a 0.98. En validación no se escapó ninguna pieza y casi no hubo detecciones equivocadas.
 - **WINCHA:** es la clase más débil. Su recall de 0.948 indica falsos negativos (unas 3 de las 58 wincha de validación no se detectaron) y su precisión de 0.945 indica falsos positivos (alrededor del 5 % de sus detecciones no eran wincha). Su mAP50-95 de 0.820 muestra además que las cajas están menos ajustadas que en las otras clases.
-- **Decisión de diseño:** por esta razón el sistema le exige a la wincha una confianza mayor (0.65) que a las demás piezas (0.55).
-- **Prueba en vivo:** en la sesión analizada, las cuatro piezas se detectaron entre el 63.5 % y el 84.8 % de los cuadros. Como la detección por cuadro no es continua, el sistema no reacciona a un solo cuadro y aplica la ventana de 6 de 12 cuadros.
+- **Umbral único:** el sistema usa el mismo umbral (0.50) para las cuatro clases, por lo que la mayor debilidad de la wincha no se compensa en las reglas de decisión. Fijar un umbral propio por clase es una de las mejoras propuestas.
+- **Prueba en vivo:** en la sesión analizada, las cuatro piezas se detectaron entre el 63.5 % y el 84.8 % de los cuadros. Como la detección por cuadro no es continua, el sistema no reacciona a un solo cuadro y aplica la ventana de 3 en 10 cuadros.
 
 ## Capturas del sistema
 
@@ -169,8 +169,9 @@ Python · OpenCV · YOLO11 (Ultralytics) · Roboflow · Google Colab · Visual S
 - Las fotos agregadas en la v2 se asignaron a entrenamiento, por lo que validación y test siguen siendo las del primer lote y miden poco las escenas con personas.
 - El conjunto de test (65 imágenes) solo se usó para predicciones visuales; no se calcularon métricas sobre él.
 - Solo se reconocen cuatro piezas de PVC gris; otros colores, diámetros o marcas no están cubiertos.
+- El umbral de confianza (0.50) es el mismo para todas las clases.
 - El sistema verifica presencia, no cantidad ni medidas.
-- Mejoras propuestas: rebalancear validación y test con las escenas nuevas, sumar piezas (válvulas, tees) y contar unidades por clase.
+- Mejoras propuestas: rebalancear validación y test con las escenas nuevas, evaluar el modelo sobre test, definir un umbral por clase (más exigente para la wincha), sumar piezas (válvulas, tees) y contar unidades por clase.
 
 ## Enlaces
 
